@@ -3,6 +3,7 @@ package ui
 import (
 	"errors"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 
@@ -409,5 +410,24 @@ func TestQuitDisarmsOnTimeoutAndOtherKeys(t *testing.T) {
 	nm = next.(Model)
 	if !nm.quitArmed {
 		t.Fatal("a stale timeout must not disarm a newer confirmation")
+	}
+}
+
+func TestCommandOutputTail(t *testing.T) {
+	for _, tc := range []struct {
+		name, output string
+		n            int
+		want         []string
+	}{
+		{"progress", "10%\r50%\rfinished\n", 1, []string{"finished"}},
+		{"CRLF error", "old\r\nfirst\r\nsecond\r\nlast\r\n", 3, []string{"first", "second", "last"}},
+		{"blank line", "first\n\nlast\n", 3, []string{"first", "", "last"}},
+		{"empty", "\r\n", 3, nil},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := tail(tc.output, tc.n); !slices.Equal(got, tc.want) {
+				t.Errorf("tail = %q, want %q", got, tc.want)
+			}
+		})
 	}
 }

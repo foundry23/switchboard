@@ -438,6 +438,9 @@ func lastLine(s string) string {
 }
 
 func tail(s string, n int) []string {
+	// Progress updates use carriage returns; CRLF still counts as one line break.
+	s = strings.ReplaceAll(s, "\r\n", "\n")
+	s = strings.ReplaceAll(s, "\r", "\n")
 	lines := strings.Split(strings.TrimRight(s, "\n"), "\n")
 	if len(lines) == 1 && lines[0] == "" {
 		return nil
